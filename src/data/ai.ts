@@ -201,7 +201,7 @@ export const AI_ASSISTANTS: AIAssistant[] = [
       "China's breakthrough open-source AI that rivals frontier models at a fraction of the cost. DeepSeek R1 is exceptional for math and coding tasks.",
     company: "DeepSeek",
     website: "https://chat.deepseek.com",
-    categories: ["Coding", "Reasoning", "Math", "Open Source"],
+    categories: ["Coding", "Reasoning", "Open Source"],
     bestFor: ["Complex math problems", "Algorithm design", "Code generation", "Logical reasoning"],
     strengths: [
       "State-of-the-art math & coding",

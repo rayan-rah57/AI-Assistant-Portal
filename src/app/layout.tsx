@@ -5,6 +5,7 @@ import SmoothScroll from "@/components/layout/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SkipLink from "@/components/layout/SkipLink";
+import ClientProviders from "@/components/layout/ClientProviders";
 
 // ── Metadata ──────────────────────────────────────────────────
 
@@ -64,7 +65,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Fonts — loaded as a <link> to avoid PostCSS @import ordering issues */}
+        {/* Google Fonts — loaded as <link> to avoid PostCSS @import ordering issues */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -73,6 +74,12 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
+        {/*
+          Client-only components: NeuralCanvas, AuroraGradient, GridOverlay,
+          MouseGlow, CustomCursor — all inside a "use client" boundary.
+        */}
+        <ClientProviders />
+
         <SmoothScroll>
           {/* Accessibility: skip to main content */}
           <SkipLink />

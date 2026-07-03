@@ -211,6 +211,7 @@ a {
 .section {
   padding: 120px 0;
   position: relative;
+  z-index: 2;
 }
 
 .container {
@@ -218,6 +219,12 @@ a {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 32px;
+}
+
+/* Ensure main content always renders above fixed backgrounds */
+main {
+  position: relative;
+  z-index: 2;
 }
 
 @media (max-width: 768px) {
