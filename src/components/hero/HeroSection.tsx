@@ -264,26 +264,25 @@ export default function HeroSection() {
             perspective: "800px",
           }}
         >
-          {/* "The AI" — chars reveal */}
-          <span
+          {/* "The AI" — slide up and reveal */}
+          <motion.span
+            initial={prefersReducedMotion ? {} : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
             style={{
               display: "block",
-              background: "linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
+              color: "#ffffff",
+              textShadow: "0 0 30px rgba(255,255,255,0.15)",
             }}
           >
-            <HeroText
-              text="The AI"
-              splitBy="chars"
-              delay={prefersReducedMotion ? 0 : 0.5}
-              stagger={0.04}
-            />
-          </span>
+            The AI
+          </motion.span>
 
-          {/* "Universe" — gradient, slightly delayed */}
-          <span
+          {/* "Universe" — gradient, shifting, slide up and reveal */}
+          <motion.span
+            initial={prefersReducedMotion ? {} : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
             style={{
               display: "block",
               background: "linear-gradient(135deg, #6EE7FF 10%, #8B5CF6 60%, #6EE7FF 100%)",
@@ -294,16 +293,11 @@ export default function HeroSection() {
               animation: prefersReducedMotion
                 ? "none"
                 : "gradient-shift 6s ease infinite",
-              filter: "drop-shadow(0 0 40px rgba(110,231,255,0.3))",
+              filter: "drop-shadow(0 0 40px rgba(110,231,255,0.25))",
             }}
           >
-            <HeroText
-              text="Universe"
-              splitBy="chars"
-              delay={prefersReducedMotion ? 0 : 0.8}
-              stagger={0.05}
-            />
-          </span>
+            Universe
+          </motion.span>
         </h1>
 
         {/* Subheading */}
