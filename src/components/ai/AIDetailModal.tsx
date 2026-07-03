@@ -2,12 +2,13 @@
 
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AIAssistant } from "@/data/ai";
+import { AI_TOOLS, AITool } from "@/data/ai-tools";
 import { COMPARISON_METRICS } from "@/lib/constants";
 
 interface AIDetailModalProps {
-  ai: AIAssistant | null;
+  ai: AITool | null;
   onClose: () => void;
+  onSelect?: (ai: AITool) => void;
 }
 
 // ── Score bar ──────────────────────────────────────────────────
@@ -85,7 +86,7 @@ function ListItem({ text, type }: { text: string; type: "strength" | "limitation
 
 // ── Main modal ────────────────────────────────────────────────
 
-export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
+export default function AIDetailModal({ ai, onClose, onSelect }: AIDetailModalProps) {
   // Close on Escape
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -104,6 +105,20 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
     }
     return () => { document.body.style.overflow = ""; };
   }, [ai]);
+
+  // Get related recommendation tools
+  const getRelatedTools = () => {
+    if (!ai) return [];
+    let list = AI_TOOLS.filter((t) => t.category === ai.category && t.id !== ai.id);
+    if (list.length < 3) {
+      // fill with generic tools
+      const filler = AI_TOOLS.filter((t) => t.id !== ai.id && !list.some((l) => l.id === t.id));
+      list = [...list, ...filler];
+    }
+    return list.slice(0, 3);
+  };
+
+  const related = getRelatedTools();
 
   return (
     <AnimatePresence>
@@ -142,21 +157,21 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
-              width: "min(760px, 95vw)",
-              maxHeight: "90dvh",
+              width: "min(840px, 95vw)",
+              maxHeight: "92dvh",
               overflowY: "auto",
               background: "#111111",
-              border: `1px solid ${ai.color}30`,
+              border: `1px solid ${ai.accentColor}30`,
               borderRadius: 24,
               zIndex: 101,
-              boxShadow: `0 40px 120px rgba(0,0,0,0.7), 0 0 80px ${ai.color}15`,
+              boxShadow: `0 40px 120px rgba(0,0,0,0.7), 0 0 80px ${ai.accentColor}15`,
             }}
           >
             {/* Brand top bar */}
             <div
               style={{
                 height: 3,
-                background: `linear-gradient(90deg, ${ai.color}, #8B5CF6)`,
+                background: `linear-gradient(90deg, ${ai.accentColor}, #8B5CF6)`,
                 borderRadius: "24px 24px 0 0",
               }}
             />
@@ -173,16 +188,16 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
                       width: 64,
                       height: 64,
                       borderRadius: 18,
-                      background: `${ai.color}18`,
-                      border: `1.5px solid ${ai.color}40`,
+                      background: `${ai.accentColor}18`,
+                      border: `1.5px solid ${ai.accentColor}40`,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: 30,
                       fontFamily: "Space Grotesk, sans-serif",
                       fontWeight: 700,
-                      color: ai.color,
-                      boxShadow: `0 0 30px ${ai.color}25`,
+                      color: ai.accentColor,
+                      boxShadow: `0 0 30px ${ai.accentColor}25`,
                     }}
                   >
                     {ai.name.charAt(0)}
@@ -201,7 +216,7 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
                       {ai.name}
                     </h2>
                     <p style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: "#606060", margin: "4px 0 0" }}>
-                      by {ai.company} · {ai.launchYear}
+                      by {ai.company} · Released in {ai.releaseYear} · {ai.category}
                     </p>
                   </div>
                 </div>
@@ -235,7 +250,7 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
 
               {/* Description */}
               <p style={{ fontFamily: "Inter, sans-serif", fontSize: 15, color: "#B0B0B0", lineHeight: 1.7, marginBottom: 28 }}>
-                {ai.description}
+                {ai.longDescription || ai.shortDescription}
               </p>
 
               {/* 2-col grid: Strengths + Limitations */}
@@ -250,7 +265,7 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
               >
                 <div>
                   <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 13, fontWeight: 600, color: "#00D084", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 12 }}>
-                    Strengths
+                    Key Strengths
                   </h4>
                   <ul style={{ padding: 0, margin: 0 }}>
                     {ai.strengths.map((s) => <ListItem key={s} text={s} type="strength" />)}
@@ -266,91 +281,129 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
                 </div>
               </div>
 
-              {/* Pricing */}
+              {/* Metadata Info Panel */}
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
+                  gridTemplateColumns: "1fr 1fr 1fr",
+                  gap: 16,
                   marginBottom: 28,
                 }}
                 className="max-sm:grid-cols-1"
               >
-                <div
-                  style={{
-                    padding: "14px 16px",
-                    borderRadius: 12,
-                    background: "rgba(0,208,132,0.06)",
-                    border: "1px solid rgba(0,208,132,0.15)",
-                  }}
-                >
-                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#00D084", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, fontWeight: 600 }}>Free Plan</p>
-                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#B0B0B0", lineHeight: 1.5, margin: 0 }}>{ai.pricing.free}</p>
+                <div style={{ padding: "14px 16px", borderRadius: 12, background: "rgba(0,208,132,0.06)", border: "1px solid rgba(0,208,132,0.15)" }}>
+                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#00D084", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, fontWeight: 600 }}>Free Tier Plan</p>
+                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#B0B0B0", lineHeight: 1.5, margin: 0 }}>{ai.freePlan}</p>
                 </div>
-                {ai.pricing.paid && (
-                  <div
-                    style={{
-                      padding: "14px 16px",
-                      borderRadius: 12,
-                      background: `${ai.color}08`,
-                      border: `1px solid ${ai.color}20`,
-                    }}
-                  >
-                    <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: ai.color, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, fontWeight: 600 }}>Paid Plan</p>
-                    <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#B0B0B0", lineHeight: 1.5, margin: 0 }}>{ai.pricing.paid}</p>
-                  </div>
-                )}
-                {ai.pricing.contextWindow && (
-                  <div
-                    style={{
-                      padding: "14px 16px",
-                      borderRadius: 12,
-                      background: "rgba(139,92,246,0.06)",
-                      border: "1px solid rgba(139,92,246,0.15)",
-                    }}
-                  >
-                    <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#8B5CF6", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, fontWeight: 600 }}>Context Window</p>
-                    <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#B0B0B0", margin: 0 }}>{ai.pricing.contextWindow}</p>
-                  </div>
-                )}
+                <div style={{ padding: "14px 16px", borderRadius: 12, background: `${ai.accentColor}08`, border: `1px solid ${ai.accentColor}20` }}>
+                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: ai.accentColor, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, fontWeight: 600 }}>Pricing Model</p>
+                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#B0B0B0", lineHeight: 1.5, margin: 0 }}>{ai.pricing}</p>
+                </div>
+                <div style={{ padding: "14px 16px", borderRadius: 12, background: "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.15)" }}>
+                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#8B5CF6", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, fontWeight: 600 }}>Context Window</p>
+                  <p style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#B0B0B0", margin: 0 }}>{ai.contextWindow || "N/A"}</p>
+                </div>
               </div>
 
-              {/* Performance scores */}
-              <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 13, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 16 }}>
-                Performance (Editorial Estimates)
-              </h4>
+              {/* Supported Platforms / Formats Row */}
               <div
-                style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 32px" }}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr 1fr",
+                  gap: 16,
+                  marginBottom: 28,
+                }}
                 className="max-sm:grid-cols-1"
               >
-                {COMPARISON_METRICS.map((m) => (
-                  <ScoreBar
-                    key={m.key}
-                    label={m.label}
-                    value={ai.scores[m.key as keyof typeof ai.scores]}
-                    color={ai.color}
-                  />
-                ))}
+                <div>
+                  <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 12, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>Platforms</h4>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {ai.platforms.map((p) => (
+                      <span key={p} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#B0B0B0" }}>{p}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 12, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>Input Types</h4>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {ai.inputTypes.map((t) => (
+                      <span key={t} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#B0B0B0" }}>{t}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 12, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>Output Types</h4>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {ai.outputTypes.map((t) => (
+                      <span key={t} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#B0B0B0" }}>{t}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              {/* Best for */}
-              {ai.bestFor.length > 0 && (
-                <div style={{ marginTop: 24, marginBottom: 28 }}>
+              {/* Capabilities checklist grid */}
+              <div style={{ marginBottom: 32 }}>
+                <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 13, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 12 }}>
+                  Tool Capabilities
+                </h4>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
+                  {[
+                    { label: "Multimodal Support", checked: ai.multimodal },
+                    { label: "Complex Reasoning", checked: ai.reasoning },
+                    { label: "Code Execution/Gen", checked: ai.coding },
+                    { label: "Web Search Hook", checked: ai.search },
+                    { label: "Voice / Speech", checked: ai.voice },
+                    { label: "Vision Processing", checked: ai.vision },
+                    { label: "Database API Access", checked: ai.apiAvailable },
+                    { label: "Context Memory", checked: ai.memory },
+                    { label: "File Upload Support", checked: ai.fileUploads },
+                    { label: "Mobile Apps Available", checked: ai.mobileApp },
+                  ].map((cap, i) => (
+                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span
+                        style={{
+                          width: 14,
+                          height: 14,
+                          borderRadius: 4,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 10,
+                          fontWeight: "bold",
+                          background: cap.checked ? "rgba(0,208,132,0.15)" : "rgba(255,255,255,0.02)",
+                          border: cap.checked ? "1px solid rgba(0,208,132,0.3)" : "1px solid rgba(255,255,255,0.06)",
+                          color: cap.checked ? "#00D084" : "#404040",
+                        }}
+                      >
+                        {cap.checked ? "✓" : "×"}
+                      </span>
+                      <span style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: cap.checked ? "#ffffff" : "#606060" }}>
+                        {cap.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Best use cases list */}
+              {ai.bestUseCases && ai.bestUseCases.length > 0 && (
+                <div style={{ marginBottom: 32 }}>
                   <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 13, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 12 }}>
-                    Best For
+                    Best Use Cases
                   </h4>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {ai.bestFor.map((use) => (
+                    {ai.bestUseCases.map((use) => (
                       <span
                         key={use}
                         style={{
                           padding: "5px 12px",
                           borderRadius: 999,
-                          background: `${ai.color}10`,
-                          border: `1px solid ${ai.color}25`,
+                          background: `${ai.accentColor}10`,
+                          border: `1px solid ${ai.accentColor}25`,
                           fontFamily: "Inter, sans-serif",
                           fontSize: 12,
-                          color: ai.color,
+                          color: ai.accentColor,
+                          fontWeight: 500,
                         }}
                       >
                         {use}
@@ -360,7 +413,41 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
                 </div>
               )}
 
-              {/* Visit button */}
+              {/* Related recommendations */}
+              <div style={{ marginBottom: 36, borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 24 }}>
+                <h4 style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 13, fontWeight: 600, color: "#606060", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 16 }}>
+                  Related AI Recommendations
+                </h4>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }} className="max-sm:grid-cols-1">
+                  {related.map((t) => (
+                    <div
+                      key={t.id}
+                      onClick={() => onSelect?.(t)}
+                      style={{
+                        padding: "16px",
+                        borderRadius: 14,
+                        background: "rgba(255,255,255,0.02)",
+                        border: "1px solid rgba(255,255,255,0.05)",
+                        cursor: onSelect ? "none" : "default",
+                        transition: "border-color 0.2s, background 0.2s",
+                      }}
+                      className="hover:border-white/10 hover:bg-white/5"
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                        <span style={{ width: 24, height: 24, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", background: `${t.accentColor}20`, border: `1px solid ${t.accentColor}40`, color: t.accentColor, fontSize: 12, fontWeight: "bold" }}>
+                          {t.name.charAt(0)}
+                        </span>
+                        <span style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 14, fontWeight: 700, color: "#ffffff" }}>{t.name}</span>
+                      </div>
+                      <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#606060", margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", lineHeight: 1.4 }}>
+                        {t.shortDescription}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Visit Official Website Link */}
               <a
                 href={ai.website}
                 id={`modal-visit-${ai.id}`}
@@ -375,7 +462,7 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
                   width: "100%",
                   padding: "16px",
                   borderRadius: 14,
-                  background: `linear-gradient(135deg, ${ai.color}, #8B5CF6)`,
+                  background: `linear-gradient(135deg, ${ai.accentColor}, #8B5CF6)`,
                   color: "#000",
                   fontFamily: "Inter, sans-serif",
                   fontWeight: 700,
@@ -383,7 +470,7 @@ export default function AIDetailModal({ ai, onClose }: AIDetailModalProps) {
                   textDecoration: "none",
                   cursor: "none",
                   transition: "opacity 0.2s, transform 0.2s",
-                  boxShadow: `0 8px 32px ${ai.color}30`,
+                  boxShadow: `0 8px 32px ${ai.accentColor}30`,
                 }}
                 className="hover:opacity-90 hover:-translate-y-0.5"
               >

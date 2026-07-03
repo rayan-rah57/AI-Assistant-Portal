@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { AIAssistant } from "@/data/ai";
+import { AITool } from "@/data/ai-tools";
 import { cn } from "@/lib/utils";
 
 interface AISelectorProps {
   label: string;
-  selected: AIAssistant;
-  options: AIAssistant[];
-  onSelect: (ai: AIAssistant) => void;
+  selected: AITool;
+  options: AITool[];
+  onSelect: (ai: AITool) => void;
   color: string;
 }
 
@@ -135,14 +135,14 @@ export default function AISelector({
               width: 28,
               height: 28,
               borderRadius: 8,
-              background: `${selected.color}15`,
-              border: `1px solid ${selected.color}30`,
+              background: `${selected.accentColor}15`,
+              border: `1px solid ${selected.accentColor}30`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 14,
               fontWeight: 700,
-              color: selected.color,
+              color: selected.accentColor,
             }}
           >
             {selected.name.charAt(0)}
@@ -231,14 +231,14 @@ export default function AISelector({
                       width: 24,
                       height: 24,
                       borderRadius: 6,
-                      background: `${ai.color}15`,
-                      border: `1px solid ${ai.color}30`,
+                      background: `${ai.accentColor}15`,
+                      border: `1px solid ${ai.accentColor}30`,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: 12,
                       fontWeight: 700,
-                      color: ai.color,
+                      color: ai.accentColor,
                     }}
                   >
                     {ai.name.charAt(0)}

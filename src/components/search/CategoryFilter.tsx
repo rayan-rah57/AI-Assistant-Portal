@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { CATEGORIES, type Category } from "@/lib/constants";
+import { CATEGORIES, type Category, CATEGORY_ICONS } from "@/lib/constants";
 
 interface CategoryFilterProps {
   active: Category;
@@ -91,6 +91,8 @@ export default function CategoryFilter({ active, onChange }: CategoryFilterProps
       >
         {CATEGORIES.map((category) => {
           const isActive = category === active;
+          const iconPath = CATEGORY_ICONS[category];
+
           return (
             <motion.button
               key={category}
@@ -102,6 +104,7 @@ export default function CategoryFilter({ active, onChange }: CategoryFilterProps
                 position: "relative",
                 display: "inline-flex",
                 alignItems: "center",
+                gap: 8,
                 whiteSpace: "nowrap",
                 padding: "8px 18px",
                 borderRadius: 999,
@@ -145,6 +148,24 @@ export default function CategoryFilter({ active, onChange }: CategoryFilterProps
                   }}
                   className="group-hover:border-white/20"
                 />
+              )}
+
+              {/* Icon SVG */}
+              {iconPath && (
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ position: "relative", zIndex: 1 }}
+                  aria-hidden="true"
+                >
+                  <path d={iconPath} />
+                </svg>
               )}
 
               <span style={{ position: "relative", zIndex: 1 }}>{category}</span>

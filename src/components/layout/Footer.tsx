@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { SITE_NAME, FOOTER_QUOTE, SOCIAL_LINKS, NAV_ITEMS } from "@/lib/constants";
-import { AI_ASSISTANTS } from "@/data/ai";
+import { AI_TOOLS } from "@/data/ai-tools";
 
 // ── Animated divider ─────────────────────────────────────────
 
@@ -119,7 +119,7 @@ function FooterLink({
 // ── Main Footer ───────────────────────────────────────────────
 
 export default function Footer() {
-  const featuredAIs = AI_ASSISTANTS.filter((ai) => ai.featured).slice(0, 5);
+  const featuredAIs = AI_TOOLS.filter((ai) => ai.featured).slice(0, 5);
   const currentYear = new Date().getFullYear();
 
   return (

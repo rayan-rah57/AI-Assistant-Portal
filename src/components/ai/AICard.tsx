@@ -2,20 +2,20 @@
 
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { AIAssistant } from "@/data/ai";
+import { AITool } from "@/data/ai-tools";
 import { LS_FAVORITES_KEY } from "@/lib/constants";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 interface AICardProps {
-  ai: AIAssistant;
+  ai: AITool;
   index: number;
-  onClick: (ai: AIAssistant) => void;
+  onClick: (ai: AITool) => void;
 }
 
 // ── AI Logo display ────────────────────────────────────────────
 // Uses a styled initial as a fallback — looks premium without needing SVG files.
 
-function AILogo({ ai }: { ai: AIAssistant }) {
+function AILogo({ ai }: { ai: AITool }) {
   const initial = ai.name.charAt(0).toUpperCase();
   return (
     <div
@@ -23,8 +23,8 @@ function AILogo({ ai }: { ai: AIAssistant }) {
         width: 48,
         height: 48,
         borderRadius: 12,
-        background: `${ai.color}18`,
-        border: `1px solid ${ai.color}30`,
+        background: `${ai.accentColor}18`,
+        border: `1px solid ${ai.accentColor}30`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -32,8 +32,8 @@ function AILogo({ ai }: { ai: AIAssistant }) {
         fontSize: 22,
         fontFamily: "Space Grotesk, sans-serif",
         fontWeight: 700,
-        color: ai.color,
-        boxShadow: `0 0 20px ${ai.color}20`,
+        color: ai.accentColor,
+        boxShadow: `0 0 20px ${ai.accentColor}20`,
       }}
     >
       {initial}
@@ -103,6 +103,15 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
   const floatDelay = (index % 5) * 0.4;
   const floatDuration = 3.5 + (index % 3) * 0.5;
 
+  // Custom Pricing styling
+  const pricingColors: Record<string, { bg: string; border: string; text: string; dot: string }> = {
+    "Free": { bg: "rgba(0,208,132,0.08)", border: "rgba(0,208,132,0.2)", text: "#00D084", dot: "#00D084" },
+    "Freemium": { bg: "rgba(110,231,255,0.08)", border: "rgba(110,231,255,0.2)", text: "#6EE7FF", dot: "#6EE7FF" },
+    "Paid": { bg: "rgba(244,63,94,0.08)", border: "rgba(244,63,94,0.2)", text: "#F43F5E", dot: "#F43F5E" },
+    "Open Source": { bg: "rgba(139,92,246,0.08)", border: "rgba(139,92,246,0.2)", text: "#8B5CF6", dot: "#8B5CF6" }
+  };
+  const pricingStyle = pricingColors[ai.pricing] || pricingColors["Free"];
+
   return (
     <motion.article
       key={ai.id}
@@ -125,7 +134,7 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
           ? "rgba(255,255,255,0.06)"
           : "rgba(23,23,23,0.85)",
         border: hovered
-          ? `1px solid ${ai.color}50`
+          ? `1px solid ${ai.accentColor}50`
           : "1px solid rgba(255,255,255,0.08)",
         backdropFilter: "blur(20px)",
         padding: "24px",
@@ -135,7 +144,7 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
           "background 0.3s ease, border-color 0.3s ease, box-shadow 0.4s ease, transform 0.3s cubic-bezier(0.16,1,0.3,1)",
         transform: hovered ? "translateY(-6px) scale(1.02)" : "translateY(0) scale(1)",
         boxShadow: hovered
-          ? `0 20px 60px rgba(0,0,0,0.5), 0 0 40px ${ai.color}25`
+          ? `0 20px 60px rgba(0,0,0,0.5), 0 0 40px ${ai.accentColor}25`
           : "0 4px 24px rgba(0,0,0,0.3)",
         animation: `float-card ${floatDuration}s ease-in-out ${floatDelay}s infinite alternate`,
         willChange: "transform",
@@ -150,7 +159,7 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
           left: 0,
           right: 0,
           height: 2,
-          background: `linear-gradient(90deg, transparent, ${ai.color}, transparent)`,
+          background: `linear-gradient(90deg, transparent, ${ai.accentColor}, transparent)`,
           opacity: hovered ? 1 : 0,
           transition: "opacity 0.3s ease",
         }}
@@ -166,7 +175,7 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
           width: 140,
           height: 140,
           borderRadius: "50%",
-          background: `${ai.color}12`,
+          background: `${ai.accentColor}12`,
           filter: "blur(30px)",
           opacity: hovered ? 1 : 0,
           transition: "opacity 0.4s ease",
@@ -207,21 +216,21 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
         <FavoriteButton id={ai.id} isFav={isFav} onToggle={toggleFav} />
       </div>
 
-      {/* Tagline */}
+      {/* Subcategory tagline */}
       <p
         style={{
           fontFamily: "Inter, sans-serif",
           fontSize: 12,
-          fontWeight: 500,
-          color: ai.color,
+          fontWeight: 600,
+          color: ai.accentColor,
           margin: "0 0 8px",
           letterSpacing: "0.01em",
         }}
       >
-        {ai.tagline}
+        {ai.subCategory}
       </p>
 
-      {/* Description */}
+      {/* Short Description */}
       <p
         style={{
           fontFamily: "Inter, sans-serif",
@@ -233,34 +242,48 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
           WebkitLineClamp: 2,
           WebkitBoxOrient: "vertical",
           overflow: "hidden",
+          height: 42,
         }}
       >
-        {ai.description}
+        {ai.shortDescription}
       </p>
 
-      {/* Category tags */}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
-        {ai.categories.slice(0, 3).map((cat) => (
+      {/* Tags */}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20, height: 26, overflow: "hidden" }}>
+        <span
+          style={{
+            padding: "3px 10px",
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.05)",
+            border: "1px solid rgba(255,255,255,0.08)",
+            fontFamily: "Inter, sans-serif",
+            fontSize: 11,
+            color: "#808080",
+          }}
+        >
+          {ai.category}
+        </span>
+        {ai.tags.slice(0, 2).map((t) => (
           <span
-            key={cat}
+            key={t}
             style={{
               padding: "3px 10px",
               borderRadius: 999,
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.08)",
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.05)",
               fontFamily: "Inter, sans-serif",
               fontSize: 11,
-              color: "#808080",
+              color: "#606060",
             }}
           >
-            {cat}
+            #{t}
           </span>
         ))}
       </div>
 
       {/* Footer row */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        {/* Free plan badge */}
+        {/* Pricing badge */}
         <div
           style={{
             display: "flex",
@@ -268,13 +291,13 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
             gap: 6,
             padding: "4px 10px",
             borderRadius: 999,
-            background: "rgba(0,208,132,0.08)",
-            border: "1px solid rgba(0,208,132,0.2)",
+            background: pricingStyle.bg,
+            border: `1px solid ${pricingStyle.border}`,
           }}
         >
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#00D084" }} />
-          <span style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#00D084", fontWeight: 500 }}>
-            Free
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: pricingStyle.dot }} />
+          <span style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: pricingStyle.text, fontWeight: 500 }}>
+            {ai.pricing}
           </span>
         </div>
 
@@ -292,9 +315,9 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
             gap: 6,
             padding: "7px 16px",
             borderRadius: 999,
-            background: `${ai.color}15`,
-            border: `1px solid ${ai.color}40`,
-            color: ai.color,
+            background: `${ai.accentColor}15`,
+            border: `1px solid ${ai.accentColor}40`,
+            color: ai.accentColor,
             fontFamily: "Inter, sans-serif",
             fontSize: 12,
             fontWeight: 600,
@@ -302,7 +325,7 @@ export default function AICard({ ai, index, onClick }: AICardProps) {
             cursor: "none",
             transition: "background 0.2s, border-color 0.2s",
           }}
-          className={`hover:bg-[${ai.color}]/20`}
+          className={`hover:bg-[${ai.accentColor}]/20`}
         >
           Visit
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
