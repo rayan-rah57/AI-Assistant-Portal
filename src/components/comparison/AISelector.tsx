@@ -22,6 +22,8 @@ export default function AISelector({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
   // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -33,8 +35,55 @@ export default function AISelector({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Keyboard navigation inside dropdown
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        return;
+      }
+
+      const activeEl = document.activeElement;
+      const list = dropdownRef.current?.querySelector("ul");
+      if (!list) return;
+
+      const items = Array.from(list.querySelectorAll("button"));
+      const currentIndex = items.indexOf(activeEl as HTMLButtonElement);
+
+      if (e.key === "ArrowDown") {
+        const nextIndex = (currentIndex + 1) % items.length;
+        items[nextIndex]?.focus();
+      } else {
+        const prevIndex = (currentIndex - 1 + items.length) % items.length;
+        items[prevIndex]?.focus();
+      }
+    }
+  };
+
+  // Focus active item when opening dropdown
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        const list = dropdownRef.current?.querySelector("ul");
+        const selectedBtn = list?.querySelector<HTMLButtonElement>("[aria-pressed='true']") || list?.querySelector<HTMLButtonElement>("button");
+        selectedBtn?.focus();
+      }, 50);
+    }
+  }, [isOpen]);
+
   return (
-    <div ref={dropdownRef} style={{ position: "relative", width: "100%" }}>
+    <div
+      ref={dropdownRef}
+      style={{ position: "relative", width: "100%" }}
+      onKeyDown={handleKeyDown}
+    >
       <label
         style={{
           display: "block",
@@ -52,7 +101,10 @@ export default function AISelector({
 
       {/* Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
         style={{
           width: "100%",
@@ -121,6 +173,8 @@ export default function AISelector({
       {/* Dropdown Options */}
       {isOpen && (
         <ul
+          role="listbox"
+          aria-label={label}
           style={{
             position: "absolute",
             top: "calc(100% + 6px)",
@@ -143,12 +197,16 @@ export default function AISelector({
           {options.map((ai) => {
             const isSelected = ai.id === selected.id;
             return (
-              <li key={ai.id}>
+              <li key={ai.id} role="none">
                 <button
                   type="button"
+                  role="option"
+                  aria-pressed={isSelected}
+                  aria-selected={isSelected}
                   onClick={() => {
                     onSelect(ai);
                     setIsOpen(false);
+                    triggerRef.current?.focus();
                   }}
                   style={{
                     width: "100%",
