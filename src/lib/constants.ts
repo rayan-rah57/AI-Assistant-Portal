@@ -21,7 +21,7 @@ export const NAV_ITEMS = [
 // ── Stats counters ───────────────────────────────────────────
 
 export const STATS = [
-  { value: 100,  suffix: "+", label: "AI Tools" },
+  { value: 55,   suffix: "+", label: "AI Tools" },
   { value: 100,  suffix: "%", label: "Official Links" },
   { value: 0,    suffix: "",  label: "Signups Required" },
   { value: 1,    suffix: "",  label: "AI Ecosystem" },
