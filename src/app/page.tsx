@@ -2,6 +2,7 @@ import HeroSection from "@/components/hero/HeroSection";
 import AISection from "@/components/ai/AISection";
 import CompareSection from "@/components/comparison/CompareSection";
 import TimelineSection from "@/components/timeline/TimelineSection";
+import StatsSection from "@/components/stats/StatsSection";
 
 /**
  * Main page — sections assembled as phases complete.
@@ -9,6 +10,7 @@ import TimelineSection from "@/components/timeline/TimelineSection";
  * Phase 6: AISection ✓
  * Phase 7: CompareSection ✓
  * Phase 8: TimelineSection ✓
+ * Phase 9: StatsSection ✓
  */
 export default function Home() {
   return (
@@ -21,6 +23,9 @@ export default function Home() {
 
       {/* ── Phase 8: Timeline ── */}
       <TimelineSection />
+
+      {/* ── Phase 9: Statistics ── */}
+      <StatsSection />
     </>
   );
 }
