@@ -1,5 +1,6 @@
 import HeroSection from "@/components/hero/HeroSection";
 import AISection from "@/components/ai/AISection";
+import CompareSection from "@/components/comparison/CompareSection";
 
 /**
  * Main page — sections assembled as phases complete.
@@ -13,21 +14,7 @@ export default function Home() {
       <AISection />
 
       {/* ── Phase 7: Compare ── */}
-      <section
-        id="compare"
-        aria-label="Compare AI assistants"
-        style={{
-          minHeight: "40vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-        }}
-      >
-        <p style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color: "#303030", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-          Compare section — Phase 7
-        </p>
-      </section>
+      <CompareSection />
 
       {/* ── Phase 8: Timeline ── */}
       <section
